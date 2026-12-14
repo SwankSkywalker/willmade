@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { Music } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { NowPlaying, TrackSummary } from "@/lib/listenbrainz";
 
 
 interface Track {
@@ -58,9 +60,55 @@ const SOUNDCLOUD_TRACKS = [
     },
 ];
 
+const POLL_MS = 30_000;
+
+/** Soundcloud widget URL built from the track's own permalink. Never autoplays. */
+function soundcloudEmbed(trackUrl: string) {
+  const params = new URLSearchParams({
+    url: trackUrl,
+    color: "#ff5500",
+    auto_play: "false",
+    hide_related: "true",
+    show_comments: "false",
+    show_user: "true",
+    show_reposts: "false",
+    show_teaser: "false",
+    visual: "true",
+  });
+  return `https://w.soundcloud.com/player/?$${params.toString()}`;
+}
+
+/** Album art, or a neutral tile when LBz has no cover match. */
+function AlbumArt({ track, size }: { track: TrackSummary; size: number }) {
+  if (!track.artUrl) {
+    return (
+      <div
+          aria-hidden="true"
+          className="flex shrink-0 items-center justify-center rounded bg-muted text-muted-foreground"
+          style={{ width: size, height: size }}
+      >
+          <Music className="h-1/3 w-1/3" />
+      </div>
+    );
+  }
+  return (
+      // Deco: title and artist are right beside it as text,
+      // 'unoptimized': Cover art archive => archive.org mirrors,
+      // so the browser loads it directly instead of the image optimizer.
+      <Image
+          src={track.artUrl}
+          alt=""
+          width={size}
+          height={size}
+          unoptimized
+          className="shrink-0 rounded"
+      />
+  );
+}
+
 function NowPlayingSkeleton() {
     return (
-        <Card>
+        <Card aria-hidden="true">
             <CardContent className="flex items-center gap-6 p-6">
                 <Skeleton className="w-24 h-24 rounded-md" />
                 <div className="flex-1 space-y-2">
@@ -75,7 +123,7 @@ function NowPlayingSkeleton() {
 
 function RecentTrackSkeleton() {
     return (
-        <Card>
+        <Card aria-hidden="true">
             <CardContent className="flex items-center gap-4 p-3">
                 <Skeleton className="w-12 h-12 rounded" />
                 <div className="flex-1 space-y-2">
@@ -89,42 +137,45 @@ function RecentTrackSkeleton() {
 
 
 export default function RadioPage() {
-    const [nowPlaying, setNowPlaying] = useState<Track | null>(null);
-    const [recentTracks, setRecentTracks] = useState<Track[]>([]);
-    const [isPlaying, setIsPlaying] = useState(false);
-    const [loadingLastFm, setLoadingLastFm] = useState(true);
+  const [data, setData] = useState<NowPlaying | null>(null);
+  const loading = data === null;
 
-    useEffect(() => {
-        async function fetchNowPlaying() {
-            try {
-                const res = await fetch("/api/now-playing");
-                const data = await res.json();
-                const tracks = data.recenttracks?.track || [];
+  useEffect(() => {
+    let cancelled = false;
 
-                if (tracks.length > 0) {
-                    const current = tracks[0];
-                    setIsPlaying(current["@attr"]?.nowPlaying === "true");
-                    setNowPlaying(current);
-                    setRecentTracks(tracks.slice(1, 6));
-                }
-            } catch (error) {
-                console.error("Failed to fetch now playing:", error);
-            } finally {
-                setLoadingLastFm(false);
-            }
-        }
+    async function fetchNowPlaying () {
+      // Don't spend reqs on bg tab.
+      if (document.hidden) return;
+      try {
+          const res = await fetch("/api/now-playing");
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = (await res.json()) as NowPlaying;
+          if (!cancelled) setData(json);
+      } catch {
+          if (!cancelled) setData({ status: "offline", reason: "upstream" });
+      }
+    }
 
-        fetchNowPlaying();
-
-        // Poll for now playing updates every 30 secs
-      const interval = setInterval(fetchNowPlaying, 30000);
-        return () => clearInterval(interval);
-    }, []);
-
-    const getImageUrl = (track: Track) => {
-        const largeImage = track.image?.find((img) => img.size === "large");
-        return largeImage?.["#text"] || "/placeholder-album.png";
+    fetchNowPlaying();
+    const interval = setInterval(fetchNowPlaying, POLL_MS);
+    document.addEventListener("visibiltychange", fetchNowPlaying);
+    return () => {
+        cancelled = true;
+        clearInterval(interval);
+        document.removeEventListener("visibiltychange", fetchNowPlaying);
     };
+  }, []);
+
+  const ok = data?.status === "ok" ? data : null;
+  const current = ok?.current ?? null;
+  const recent = ok?.recent ?? [];
+  const isPlaying = ok?.isPlaying ?? false;
+
+
+
+
+
+
 
     return (
         <div className="container max-w-4xl py-6 lg:py-10">
@@ -142,107 +193,74 @@ export default function RadioPage() {
             <hr className="mt-8" />
 
             {/* Now playing section*/}
-            <section className="mt-10">
-                <h2 className="text-2xl font-bold mb-6 flex items-center gap-2">
+            <section
+                className="mt-10"
+                aria-labelledby="now-playing-heading"
+                aria-live="polite"
+                aria-busy={loading}
+            >
+                <h2
+                    id="now-playing-heading"
+                    className="text-2xl font-bold mb-6 flex items-center gap-2"
+                >
                     {isPlaying && (
-                        <span className="relative flex h-3 w-3">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
+                        <span aria-hidden="true" className="relative flex h-3 w-3">
+                            <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
                             <span className="relative inline-flex rounded-full h-3 w-3 bg-green-600"></span>
                         </span>
                     )}
-                    {loadingLastFm ? "Loading..." : isPlaying ? "Now Playing" : "Last Played"}
+                    {loading ? "Loading..." : isPlaying ? "Now Playing" : "Last Played"}
                 </h2>
 
-                {loadingLastFm ? (
+                {loading ? (
                     <NowPlayingSkeleton />
-                ): nowPlaying ? (
+                ) : current ? (
                     <Card>
-                        <CardContent className="flex items-center gap-6  p-6">
-                            <Image
-                             src={getImageUrl(nowPlaying)}
-                             alt={`${nowPlaying.album["#text"]} album art`}
-                             width={96}
-                             height={96}
-                             className="rounded"
-                            />
+                        <CardContent className="flex items-center gap-6 p-6">
+                            <AlbumArt track={current} size={96} />
                             <div className="flex-1 min-w-0">
-                                <p className="text-xl font-bold truncate">{nowPlaying.name}</p>
-                                <p className="text-muted-foreground truncate">
-                                    {nowPlaying.album["#text"]}
-                                </p>
+                                <p className="text-xl font-bold truncate">{current.track}</p>
+                                <p className="truncate">{current.artist}</p>
+                                {current.album && (
+                                    <p className="text-muted-foreground truncate">
+                                        {current.album}
+                                    </p>
+                                )}
                             </div>
                         </CardContent>
                     </Card>
                 ) : (
                     <Card>
                         <CardContent className="p-6">
-                            <p className="text-muted-foreground">Nothing playing right now.</p>
+                            <p className="text-muted-foreground">
+                                {data?.status === "offline"
+                                    ? "The listening feed is offline right now."
+                                    : "Nothing playing right now."}
+                            </p>
                         </CardContent>
                     </Card>
                 )}
             </section>
 
-            {/*Recently played section*/}
-            <section className="mt-12">
-                <h2 className="text-2xl font-bold mb-6">Recently Played</h2>
-
-                {loadingLastFm ? (
-                    <div className="space-y-3">
-                        {[...Array(5)].map((_, i) => (
-                            <RecentTrackSkeleton key={i} />
-                        ))}
-                    </div>
-                ): recentTracks.length > 0 ? (
-                    <ul className="space-y-3">
-                        {recentTracks.map((track, index) => (
-                            <li key={`${track.name}-${index}`}>
-                                <Card className="hover:bg-accent transition-colors">
-                                    <CardContent className="flex item-center gap-4 p-3">
-                                        <Image
-                                         src={getImageUrl(track)}
-                                         alt={`${track.album["#text"]} alnum art`}
-                                         width={48}
-                                         height={48}
-                                         className="rounded"
-                                        />
-                                        <div className="flex-1 min-w-0">
-                                            <p className="font-medium truncate">{track.name}</p>
-                                            <p className="text-sm text-muted-foreground truncate">
-                                                {track.artist["#text"]}
-                                            </p>
-                                        </div>
-                                    </CardContent>
-                                </Card>
-                            </li>
-                        ))}
-                    </ul>
-                ) : (
-                    <Card>
-                        <CardContent className="p-6">
-                            <p className="text-muted-foreground">No Recent Tracks</p>
-                        </CardContent>
-                    </Card>
-                )}
-            </section>
 
             {/*Willmade Sound Radio Section*/}
-            <section className="mt-12">
-                <h2 className="text-2xl font-bold mb-2">Willmade Sound Radio</h2>
+            <section className="mt-12" aria-labelledby="wsr-heading">
+                <h2 id="wsr-heading" className="text-2xl font-bold mb-2">Willmade Sound Radio</h2>
                 <p className="text-muted-foreground mb-6">
                     Episodes I&apos;ve uploaded to Soundcloud.
                 </p>
 
                 {SOUNDCLOUD_TRACKS.length > 0 ? (
                         <div className="grid gap-4">
-                            {SOUNDCLOUD_TRACKS.map((track, index) => (
-                                <Card key={index} className="overflow-hidden">
+                            {SOUNDCLOUD_TRACKS.map((track) => (
+                                <Card key={track.url} className="overflow-hidden">
                                     <CardContent className="p-0">
                                         <iframe
                                          width="100%"
                                          height={166}
-                                         allow="autoplay"
-                                         src={`[https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A978582841&color=%23ff5500&auto_play=true&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=false&visual=true](https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A978582841&color=%23ff5500&auto_play=true&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=false&visual=true)`}
-                                         title={track.title}
+                                         loading="lazy"
+                                         src={soundcloudEmbed(track.url)}
+                                         title={`${track.title} on SoundCloud`}
                                          className="border-0 overflow-hidden rounded-lg"
                                          />
                                     </CardContent>
