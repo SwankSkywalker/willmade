@@ -86,7 +86,7 @@ function soundcloudEmbed(trackID: string) {
     show_teaser: "false",
     visual: "true",
   });
-  return `https://w.soundcloud.com/player/?$${params.toString()}`;
+  return `https://w.soundcloud.com/player/?${params.toString()}`;
 }
 
 /** Album art, or a neutral tile when LBz has no cover match. */
