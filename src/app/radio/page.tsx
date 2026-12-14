@@ -253,6 +253,44 @@ export default function RadioPage() {
                 )}
             </section>
 
+            {/*Recentky played section*/}
+            <section className="mt-12" aria-labelledby="recent-heading" aria-busy={loading}>
+                <h2 id="recent-heading" className="text-2xl font-bold mb-6">
+                    Recently Played
+                </h2>
+
+                {loading ? (
+                    <div className="space-y-3">
+                        {[...Array(5)].map((_, i) => (
+                            <RecentTrackSkeleton key={i} />
+                        ))}
+                    </div>
+                ) : recent.length > 0 ? (
+                    <ul className="space-y-3">
+                        {recent.map((track, index) => (
+                            <li key={`${track.listenedAt ?? "now"}-${index}`}>
+                                <Card className="hover:bg-accent transition-colors">
+                                    <CardContent className="flex items-center gap-4 p-3">
+                                        <AlbumArt track={track} size={48} />
+                                        <div className="flex-1 min-w-0">
+                                            <p className="font-medium truncate">{track.track}</p>
+                                            <p className="text-sm text-muted-foreground truncate">
+                                                {track.artist}
+                                            </p>
+                                        </div>
+                                    </CardContent>
+                                </Card>
+                            </li>
+                        ))}
+                    </ul>
+                ) : (
+                    <Card>
+                        <CardContent className="p-6">
+                            <p className="text-muted-foreground">No recent tracks</p>
+                        </CardContent>
+                    </Card>
+                )}
+            </section>
 
             {/*Willmade Sound Radio Section*/}
             <section className="mt-12" aria-labelledby="wsr-heading">
