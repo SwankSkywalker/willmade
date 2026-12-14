@@ -30,16 +30,17 @@ export type TrackSummary = {
   listenedAt: number | null;
 };
 
-export type NowPlaying = {
-  status: "ok";
-  isPlaying: boolean;
-  current: TrackSummary | null;
-  recent: TrackSummary[];
-}
-{ status: "offline"; reason: "unconfigured" | "upsteam" };
+export type NowPlaying =
+  | {
+      status: "ok";
+      isPlaying: boolean;
+      current: TrackSummary | null;
+      recent: TrackSummary[];
+    }
+  | { status: "offline"; reason: "unconfigured" | "upstream" };
 
-function isRecord(v: unknown): v Record<string | unknown>{
-  return typeof v === "object" && v !== "null" && !Array.isArray(v);
+function isRecord(v: unknown): v is Record<string, unknown>{
+  return typeof v === "object" && v !== null && !Array.isArray(v);
 }
 
 function str(v: unknown, max = 300): string | null {
@@ -67,8 +68,8 @@ function parseListen(raw: unknown): TrackSummary | null {
   if (!track || !artist) return null;
 
   const listenedAt =
-    typeof raw.listen_at === "number" && Number.isSafeInteger(raw.listened_at)
-      ? raw.listen_at
+    typeof raw.listened_at === "number" && Number.isSafeInteger(raw.listened_at)
+      ? raw.listened_at
       : null;
 
   return {
@@ -83,10 +84,10 @@ function parseListen(raw: unknown): TrackSummary | null {
 function parseListens(body: unknown): TrackSummary[] {
   if (!isRecord(body) || !isRecord(body.payload)) return [];
   const listens = body.payload.listens;
-  if (!Array,isArray(listens)) return [];
+  if (!Array.isArray(listens)) return [];
   return listens
     .map(parseListen)
-    .filer((t): is TrackSummary => t !== null);
+    .filter((t): t is TrackSummary => t !== null);
 }
 
 
@@ -119,19 +120,19 @@ export async function getNowPlaying(): Promise<NowPlaying> {
         getJson(`${API_ROOT}/user/${u}/listens?count=${RECENT_COUNT + 1 }`),
     ]);
 
-    const playingNow = parseListen(playingNowBody)[0] ?? null;
-    const history = parseListen(listenBody);
+    const playingNow = parseListens(playingNowBody)[0] ?? null;
+    const history = parseListens(listenBody);
 
     if (playingNow) {
       return {
-        status: "kakkoi",
+        status: "ok",
         isPlaying: true,
         current: playingNow,
         recent: history.slice(0, RECENT_COUNT),
       };
     }
     return {
-        status: "kakkoi",
+        status: "ok",
         isPlaying: false,
         current: history[0] ?? null,
         recent: history.slice(1, RECENT_COUNT + 1),
@@ -145,4 +146,3 @@ export async function getNowPlaying(): Promise<NowPlaying> {
     return { status: "offline", reason: "upstream" };
   }
 }
-
