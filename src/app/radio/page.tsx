@@ -8,15 +8,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { NowPlaying, TrackSummary } from "@/lib/listenbrainz";
 
 
-interface Track {
-    name: string;
-    artist: { "#text": string };
-    album: { "#text": string };
-    image: { "#text": string; size: string }[];
-    "@attr"?: { nowplayingz: string };
-}
-
-
 const SOUNDCLOUD_TRACKS = [
     {
         title: "Willmade Sound Radio Ep.5",
