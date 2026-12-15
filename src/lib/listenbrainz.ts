@@ -106,6 +106,16 @@ async function getJson(url: string): Promise<unknown> {
   return res.json();
 }
 
+
+/**Failure logging*/
+function logFailure(endpoint: string, err: unknown) {
+  // Log which call failed  and the error class only - never URLs or config
+  console.error(
+      `now-playing: ${endpoint} failed:`,
+      err instanceof Error ? err.name : "unknown"
+  );
+}
+
 /**BLOCK 6: Exported Funcs*/
 export async function getNowPlaying(): Promise<NowPlaying> {
   const user = process.env.LISTENBRAINZ_USER?.trim();
