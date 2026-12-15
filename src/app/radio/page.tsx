@@ -21,52 +21,52 @@ const SOUNDCLOUD_TRACKS = [
     {
         title: "Willmade Sound Radio Ep.5",
         url: "https://soundcloud.com/willmadesound/wiillmade-sound-radio-005",
-        id: "253A978582841",
+        id: "978582841",
     },
     {
         title: "Willmade Sound Radio Ep.4",
         url: "https://soundcloud.com/willmadesound/willmadesoundradio-ep004",
-        id: "253A949119586",
+        id: "949119586",
     },
     {
         title: "Willmade Sound Radio Ep.3",
         url: "https://soundcloud.com/willmadesound/willmade-sound-radio-03",
-        id: "253A794231971",
+        id: "794231971",
     },
     {
         title: "Willmade Sound Radio Ep.2",
         url: "https://soundcloud.com/willmadesound/willmade-sound-02",
-        id: "253A771166015",
+        id: "771166015",
     },
     {
         title: "Willmade Sound Radio Ep.1",
         url: "https://soundcloud.com/willmadesound/willmade-sound-01",
-        id: "253A767252476",
+        id: "767252476",
     },
     {
         title: "Willmade Sound Radio Ep.10",
         url: "https://soundcloud.com/willmadesound/willmade-sound-radio-010",
-        id: "253A1114217008",
+        id: "1114217008",
     },
     {
         title: "Willmade Sound Radio Ep.9s",
         url: "https://soundcloud.com/willmadesound/willmade-sound-radio-ep009s",
-        id: "253A1045410208",
+        id: "1045410208",
     },
     {
         title: "Willmade Sound Radio Ep.8",
         url: "https://soundcloud.com/willmadesound/willmade-sound-radio-008",
-        id: "253A1019866048",
+        id: "1019866048",
     },
     {
         title: "Willmade Sound Radio Ep.7",
         url: "https://soundcloud.com/willmadesound/wsr-episode-07",
-        id: "253A998135152",
+        id: "998135152",
     },
     {
         title: "Willmade Sound Radio Ep.6",
         url: "https://soundcloud.com/willmadesound/willmade-sound-radio-006",
-        id: "253A987736027",
+        id: "987736027",
     },
 ];
 
