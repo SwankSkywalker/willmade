@@ -124,35 +124,39 @@ export async function getNowPlaying(): Promise<NowPlaying> {
   }
   const u = encodeURIComponent(user);
 
-  try {
-      const [playingNowBody, listenBody] = await Promise.all([
-        getJson(`${API_ROOT}/user/${u}/playing-now`),
-        getJson(`${API_ROOT}/user/${u}/listens?count=${RECENT_COUNT + 1 }`),
-    ]);
+  // allSettled: one failing call no longer sinks the other.
+  const [nowResult, listensResult] = await Promise.allSettled([
+    getJson(`${API_ROOT}/user/${u}/playing-now`),
+    getJson(`${API_ROOT}/user/${u}/listens?count=${RECENT_COUNT + 1}`),
+  ]);
 
-    const playingNow = parseListens(playingNowBody)[0] ?? null;
-    const history = parseListens(listenBody);
+  if (nowResult.status === "rejected") logFailure("playing-now", nowResult.reason);
+  if (listensResult.status === "rejected") logFailure("listens", listensResult.reason);
+  
+  const playingNow =
+      nowResult.status === "fulfilled"
+          ? (parseListens(nowResult.value)[0] ?? null)
+          : null;
+  const history =
+      listensResult.status === "fulfilled" ? parseListens(listensResult.value) : null;
 
-    if (playingNow) {
+  //Something is playing: show it, with whatever history we have.
+  if (playingNow) {
       return {
-        status: "ok",
-        isPlaying: true,
-        current: playingNow,
-        recent: history.slice(0, RECENT_COUNT),
-      };
-    }
-    return {
-        status: "ok",
-        isPlaying: false,
-        current: history[0] ?? null,
-        recent: history.slice(1, RECENT_COUNT + 1),
+       status: "ok",
+       isPlaying: true,
+       current: playingNow,
+       recent: history?.slice(0, RECENT_COUNT) ?? [],
     };
-  } catch (err) {
-    // Log the class of failure only - never request details  or config.
-    console.error(
-      "now-playing: upstream failure:",
-      err instanceof Error ? err.name : "unknown",
-    );
-    return { status: "offline", reason: "upstream" };
   }
+
+  // Nothing is playing (or playing-now failed) and no history: truly offline.
+  if (!history) return { status: "offline", reason: "upstream" };
+
+  return {
+      status: "ok",
+      isPlaying: false,
+      current: history[0] ?? null,
+      recent: history.slice(1, RECENT_COUNT + 1),
+  };
 }
