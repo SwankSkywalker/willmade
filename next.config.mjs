@@ -15,7 +15,7 @@ const csp = [
   // next/font + Next's inlined crit CSS.
   "style-src 'self' 'unsafe-inline'",
   // Cover Art Archive redirects ton archive.org mirrors (Radio album art).
-  "img-src 'self' blob: data: https://coverartarchive.org https://*.archive.org",
+  "img-src 'self' blob: data: https://coverartarchive.org https://archive.org https://*.archive.org",
   // next/font/google self-hosts Inter at build time.
   "font-src 'self'",
   // Only /api/now-playing (same origin). Dev adds the HMR websocket.
