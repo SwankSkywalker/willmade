@@ -32,7 +32,7 @@ const csp = [
 const securityHeaders = [
   { key: 'Content-Security-Policy', value: csp },
   // Two years; no `preload` until every subdomain is confirmed HTTPS-only.
-  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomain' },
+  { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
   // Older browsers' version of frame-ancestors 'none'.
   { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'X-Content-Type-Options', value: 'nosniff' },
