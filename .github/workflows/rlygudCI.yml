@@ -14,7 +14,7 @@ permissions:
 # A newer push to the same branch cancels the older, now-pointless run. 
 concurrency:
   group: ci-${{ github.ref }}
-  cancels-in-progress: true
+  cancel-in-progress: true
 
 
 env:
