@@ -1,0 +1,64 @@
+name: CI
+
+
+on:
+  push:
+    branches: [main,development]
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege: CI only needs tp read the code.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older, now-pointless run. 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancels-in-progress: true
+
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+
+
+jobs:
+  verify:
+  name: Lint, types, build
+  runs-on: ubuntu-latest
+  timeout-minutes: 15
+  steps:
+    # Actions pinned to full commit SHAs.
+    - name: Check out
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+
+    - name: Set up Node 24 (same as Vercel)
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+        cache: npm
+
+    - name: Install (exactly what the lockfile says)
+      run: npm ci
+
+    - name: Lint, type-check, build
+      run: npm test
+
+
+audit:
+  name: Production dependency audit
+  runs-on: ubuntu-latest
+  timeout-minutes: 10
+  # Informational until the N16 migration: N14 wa EOL so this
+  # currently fails with no fix available. Make it bloclking after migrating.
+  continue-on-error: true
+  steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: 24
+    - name: npm audit (runtime deps only)
+      run: npm audit --omit=dev --audit-level=high
