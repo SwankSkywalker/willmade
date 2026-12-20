@@ -1,5 +1,12 @@
-import { build } from 'velite'
 const isDev = process.env.NODE_ENV === 'development'
+// Dev only: watch content/ and regenerate .velite/ on save.
+// Builds run `velite build` explicitly first (package.json).
+// NODE_ENV, not process.argv: Next 16 hides 'dev' from argv when loading config.
+if (isDev && !process.env.VELITE_STARTED) {
+  process.env.VELITE_STARTED = '1'
+  const { build } = await import('velite')
+  await build({ watch: true, clean: false })
+}
 
 /**
  * CSP, header-based (no nonces) - see
@@ -54,22 +61,4 @@ export default {
     return[{ source: '/:path*', headers: securityHeaders }]
   },
   // othor next config here...
-  webpack: config => {
-    config.plugins.push(new VeliteWebpackPlugin())
-    return config
-  }
-}
-
-class VeliteWebpackPlugin {
-  static started = false
-  apply(/** @type {import('webpack').Compiler} */ compiler) {
-    // executed three times in nextjs
-    // twice for the server (nodejs / edge runtime) and once for the client
-    compiler.hooks.beforeCompile.tapPromise('VeliteWebpackPlugin', async () => {
-      if (VeliteWebpackPlugin.started) return
-      VeliteWebpackPlugin.started = true
-      const dev = compiler.options.mode === 'development'
-      await build({ watch: dev, clean: !dev })
-    })
-  }
 }
