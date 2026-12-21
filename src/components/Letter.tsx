@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { motion } from "framer-motion"
 
 interface LetterProps {
@@ -17,9 +17,12 @@ const Letter: React.FC<LetterProps> = ({ letter, mousePos, isInteracting }) => {
     // Each letter's "base" position
     // For a big blocky arrangement, we can position in a grid or a rough line.
     // E.g. index-based approach:
-    const baseX = 200 * Math.random() - 100 // random -100...100
-    const baseY = 100 * Math.random() - 50
-
+    
+    // Pick each letter's random base pos once, not every render.
+    const [{ baseX, baseY }] = useState(() => ({
+      baseX: 200 * Math.random() - 100, // -100...100
+      baseY: 100 * Math.random() - 50, // -50...50
+    }));
 
     // The maximum distance at which the letter reacts
     const maxDist = 200

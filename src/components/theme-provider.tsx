@@ -6,7 +6,7 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
+  useSyncExternalStore,
   type ReactNode,
 } from "react";
 
@@ -78,47 +78,83 @@ function paint(theme: Theme, animate: boolean): ResolvedTheme {
   return resolved;
 }
 
-export function ThemeProvider({ children }: { children: ReactNode }) {
-  // Always start at "system" so the server and the first client render agree.
-  // The real value is adopted in the effect below, after hydration.
-  const [theme, setThemeState] = useState<Theme>("system");
-  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>();
+// ------------- external storage: localStorage + the class on <html> ---------------
+// The theme already lives outside React (ThemeScript writes it before
+// hydration), so React subs to it instead of copying it into state.
 
-  // Adopt whatever <ThemeScript /> already decided. It has run long before
-  // this point, so we read the DOM rather than recomputing and risking a flash.
-  useEffect(() => {
-    let stored: string | null = null;
-    try {
-      stored = localStorage.getItem(THEME_STORAGE_KEY);
-    } catch {
-      // Private mode, or storage blocked. "system" is a fine fallback.
-    }
+const listeners = new Set<() => void>();
+let memoryTheme: Theme | null = null; // fallback when storage is blocked
 
-    setThemeState(isTheme(stored) ? stored : "system");
-    setResolvedTheme(
-      document.documentElement.classList.contains(DARK_CLASS) ? "dark" : "light"
-    );
-  }, []);
+function notify() {
+  listeners.forEach((listener) => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  // Another tab for changed theme: repaint this tab, then re-load
+  const onStorage = (event: StorageEvent) => {
+    if (event.key !== THEME_STORAGE_KEY) return;
+    paint(readTheme(), false);
+    listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function readTheme(): Theme {
+  try {
+    const stored = localStorage.getItem(THEME_STORAGE_KEY);
+    if (isTheme(stored)) return stored;
+  } catch {
+    // Private mode, or storage blocked.
+  }
+  return memoryTheme ?? "system";
+}
+
+function readResolvedTheme(): ResolvedTheme {
+  return document.documentElement.classList.contains(DARK_CLASS) ? "dark" : "light";
+}
+
+// What the server (and hydration) sees - same defs as before.
+const serverTheme = (): Theme => "system";
+const serverResolveTheme = (): ResolvedTheme | undefined =>  undefined;
+
+export function ThemeProvider ({ children }: { children: ReactNode }) {
+  // Server + hydration render use the server snapshots ("system", undefined),
+  // then React re-reads the real values on the client. No effect, no flash.
+  const theme = useSyncExternalStore(subscribe, readTheme, serverTheme);
+  const resolvedTheme = useSyncExternalStore(
+    subscribe,
+    readResolvedTheme,
+    serverResolveTheme
+  );
 
   // Follow the OS for as long as the user is on "system".
   useEffect(() => {
     if (theme !== "system") return;
-
+    
     const media = window.matchMedia(COLOR_SCHEME_QUERY);
-    const onChange = () => setResolvedTheme(paint("system", false));
+    const onChange = () => {
+      paint("system", false);
+      notify();
+    };
 
     media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
+    return () => media.removeEventListener("change",onChange);
   }, [theme]);
 
   const setTheme = useCallback((next: Theme) => {
+    memoryTheme = next;
     try {
       localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
-      // Choice won't survive a reload, but the current page still switches.
+      // Won't survive reload, but memoryTheme keeps this page correct.
     }
-    setThemeState(next);
-    setResolvedTheme(paint(next, false));
+    paint(next, false);
+    notify();
   }, []);
 
   const value = useMemo(

@@ -6,26 +6,25 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn, formatTimestamp } from "@/lib/utils";
 import { Calendar } from "lucide-react";
 
-interface PostPageProps {
-  params: Promise<{
-    slug: string[];
-  }>;
-}
+type PostParams = { slug: string[] };
 
-async function getPostFromParams(params: PostPageProps["params"]) {
-  const slug = params?.slug?.join("/");
+function getPostFromParams(params: PostParams) {
+  const slug = params.slug?.join("/");
   return posts.find((post) => post.slugAsParams === slug);
 }
 
-export async function generateStaticParams(): Promise<
-  PostPageProps["params"][]
-> {
+export function generateStaticParams(): PostParams[] {
   return posts.map((post) => ({ slug: post.slugAsParams.split("/") }));
 }
 
-export default async function PostPage(props: PostPageProps) {
-  const params = await props.params;
-  const post = await getPostFromParams(params);
+
+
+export default async function PostPage({
+  params,
+  }: {
+  params: Promise<PostParams>;
+  }) {
+  const post = getPostFromParams(await params);
 
   if (!post || !post.published) {
     notFound();

@@ -54,7 +54,7 @@ const securityHeaders = [
 
 
 /** @type {import('next').NextConfig} */
-export default {
+const nextConfig = {
   // Don't advertise the framework (and its version) in every response.
   poweredByHeader: false,
   async headers() {
@@ -62,3 +62,4 @@ export default {
   },
   // othor next config here...
 }
+export default nextConfig
