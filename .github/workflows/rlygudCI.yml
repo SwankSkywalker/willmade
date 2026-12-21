@@ -52,7 +52,6 @@ jobs:
     timeout-minutes: 10
     # Informational until the N16 migration: N14 wa EOL so this
     # currently fails with no fix available. Make it bloclking after migrating.
-    continue-on-error: true
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
