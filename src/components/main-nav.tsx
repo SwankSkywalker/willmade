@@ -18,11 +18,11 @@ export function MainNav() {
                 )}>
                     Words
             </Link>
-            <Link href="/moments" className={cn(
+            <Link href="/garden" className={cn(
                 "text-sm font-semibold italic transition-colors hover:text-primary hidden sm:inline-block",
-                pathName === "/moments" ? "text-foreground" : "text-foreground/60"
+                pathName === "/garden" ? "text-foreground" : "text-foreground/60"
                 )}>
-                    Moments
+                    garden
             </Link>
             <Link href="/radio" className={cn(
                 "text-sm font-semibold italic transition-colors hover:text-primary hidden sm:inline-block",

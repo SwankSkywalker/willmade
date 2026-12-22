@@ -27,8 +27,8 @@ export function MobileNav() {
                     <MobileLink onOpenChange={setOpen} href="/words">
                         Words
                     </MobileLink>
-                    <MobileLink onOpenChange={setOpen} href="/moments">
-                        Moments
+                    <MobileLink onOpenChange={setOpen} href="/garden">
+                        Garden
                     </MobileLink>
                     <MobileLink onOpenChange={setOpen} href="/radio">
                         Radio
