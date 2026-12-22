@@ -1,0 +1,59 @@
+/* Phone The wall is the page; the far side is the oppoosite theme. */
+.doorway {
+  --look-x: 0;
+  --look-y: 0;
+  --far: 222.2 84% 4.9%; /* the dark theme's --background */
+  --keyline: #f57c20;
+  position: relative;
+  width: min(100%, 34rem);
+}
+:global(.dark) .doorway { --far: 0 0% 100%; }
+.doorway[data-world="light"] { --far: 0 0% 100%; }
+.doorway[data-world="dark"] { --far: 222.2 84% 4.9%; }
+
+.frame {
+  position: relative;
+  margin: 10px;
+  overflow: hidden;
+  background: hsl(var(--far));
+  /* Ink, then the logo's outline. */
+  box-shadow: 0 0 0 5px hsl(var(--foreground)), 0 0 0 9px var(--keyline);
+  touch-action: pan-y; /* sideways drag looks around, vertical still scrolls */
+}
+.moon { aspect-ratio: 1; border-radius: 50%; }
+.arch { aspect-ratio: 3 /4; border-radius: 999px 999px 0 0; }
+.shoji { aspect-ratio: 1; border-radius: 0; }
+
+/* Layers run 15% past frame, so a shift never shows an edge. */
+.layer {
+  position: absolute;
+  inset: -15%;
+  pointer-events: none;
+  transform: translate3d(
+    calc(var(--look-x) * var(--depth) * -9%),
+    calc(var(--look-y) * var(--depth) * -9%),
+    0
+  );
+}
+.layer img { object-fit: cover; }
+.layer svg { display: block; width: 100%; height 100%; }
+
+.marks {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--keyline);
+}
+
+.crossing {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+.crossing[hidden] { display: none; }
+
+@media (min-width: 768px) {
+  .shoji { aspect-ratio: 4 / 3; }
+}
