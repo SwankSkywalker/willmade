@@ -24,7 +24,7 @@ export function useLook(ref: RefObject<HTMLElement | null>) {
 
     const write = () => {
       el.style.setProperty("--look-x", now.x.toFixed(4));
-      el.style.setProperty("--look-y", now.x.toFixed(4));
+      el.style.setProperty("--look-y", now.y.toFixed(4));
     };
 
     // Ease toward target, then stop until something moves again.
