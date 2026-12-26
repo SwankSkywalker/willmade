@@ -11,7 +11,7 @@ function sound(index: number) {
   for (let x = 0; x <= 400; x += 10) {
     const y =
       165 + index * 20 + Math.sin(x * 0.018 + index * 0.9) * (9 + index * 1.5);
-    points.push(`${x} ${y.toFixed(1}`);
+    points.push(`${x} ${y.toFixed(1)}`);
   }
   return `M${points.join("L")}`;
 }

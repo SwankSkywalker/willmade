@@ -6,7 +6,7 @@ import { formatDate} from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Garden | Willmade",
-  description: "Doorways to a room you didn't know existed.";
+  description: "Doorways to a room you didn't know existed.",
 };
 
 export default function GardenPage() {

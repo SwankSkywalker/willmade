@@ -61,7 +61,7 @@ export function Doorway({
             { clipPath: `circle(0px at ${x}px ${y}px` },
             { clipPath: `circle(${reach}px at ${x}px ${y}px` },
           ],
-          { duration: 700, easing: "cubic-bezier(.6,0,.2,1"), fill: "forwards" }
+          { duration: 700, easing: "cubic-bezier(.6,0,.2,1)", fill: "forwards" }
         ).finished;
       }
 
