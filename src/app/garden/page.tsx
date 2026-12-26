@@ -25,7 +25,7 @@ export default function GardenPage() {
       </p>
       <h1 className="text-4xl font-black italic lg:text-5xl">Garden</h1>
       <p className="mt-4 text-xl font-bold text-muted-foreground">
-        doorways to a room that doesn't exist.
+        doorways to a room that doesn&apos;t exist.
       </p>
       <GardenAnnouncer />
 
