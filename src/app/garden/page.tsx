@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function GardenPage() {
   const plants = garden
     .filter((plant) => plant.published)
-    .sort((a, b) => b.date.localCompare(a.date));
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   return (
     <div className="container relative max-w-5xl px-4 py-6 sm:px-8 lg:py-10">

@@ -24,7 +24,7 @@ export function SoundWaves() {
       className={styles.layer}
       style={{ "--depth": (index + 1) / 10 } as React.CSSProperties}
     >
-      <svg viewbox="0 0 400 400" preserveAspectRatio="xMidYMid slice" fill="none">
+      <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice" fill="none">
         <path d={sound(index)} stroke={color} strokeWidth="3" strokeLinecap="round" />
       </svg>
     </div>

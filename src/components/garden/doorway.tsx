@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { useGardenGate} from "@/lib/use-garden-gate";
 import { useLook } from "@/lib/use-look";
 import { SoundWaves } from "./hills-of-sound";
-import { styles } from "./doorway.module.css";
+import styles from "./doorway.module.css";
 
 interface DoorwayProps {
   title: string;
@@ -102,7 +102,7 @@ export function Doorway({
         layers.map(({ image, depth }) => (
           <div
             key={image.src}
-            classname={styles.layer}
+            className={styles.layer}
             style={{ "--depth": depth} as CSSProperties}
           >
             <Image src={image.src} alt="" fill sizes="(max-width: 700px) 130vw, 710px" />
