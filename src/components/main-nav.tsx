@@ -22,7 +22,7 @@ export function MainNav() {
                 "text-sm font-semibold italic transition-colors hover:text-primary hidden sm:inline-block",
                 pathName === "/garden" ? "text-foreground" : "text-foreground/60"
                 )}>
-                    garden
+                    Garden
             </Link>
             <Link href="/radio" className={cn(
                 "text-sm font-semibold italic transition-colors hover:text-primary hidden sm:inline-block",
