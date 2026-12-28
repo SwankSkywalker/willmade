@@ -24,7 +24,7 @@ export function MobileNav() {
           </Button>
       </SheetTrigger>
       {/* The title names the dialog; there is no extra description to point to. */}
-      <SheetContent side="left" aria-describedby={undefinded}>
+      <SheetContent side="left" aria-describedby={undefined}>
         <SheetTitle className="sr-only">Menu</SheetTitle>
         <nav aria-label="Mobile" className="flex flex-col gap-1">
           <Link href="/" onClick={close} className="py-2 font-bold italic">
@@ -38,7 +38,7 @@ export function MobileNav() {
                 key={href}
                 href={href}
                 onClick={close}
-                aria-current={current ? "page" : undefinded}
+                aria-current={current ? "page" : undefined}
                 className={cn("py-2", current && "font-semibold")}
               >
                 {label}

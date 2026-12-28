@@ -26,7 +26,7 @@ export function SiteHeader() {
             rel="noreferrer"
             className={iconLink}
           >
-            <Icons.github className="h-4 w-4" aria-hidden="true" />
+            <Icons.gitHub className="h-4 w-4" aria-hidden="true" />
             <span className="sr-only">Github (opens in a new tab)</span>
           </Link>
           <Link
