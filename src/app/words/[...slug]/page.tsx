@@ -64,7 +64,6 @@ export default async function PostPage({
         href="/words"
         className={cn(buttonVariants({ variant: "link" }), "py-0")}
       >
-        ← Go Back
         <span aria-hidden="true">←&nbsp;</span>Back to Words
       </Link>
     </article>
