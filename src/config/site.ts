@@ -1,6 +1,6 @@
 export const siteConfig = {
     name: "Willmade",
-    url: "https://example.com",
+    url: "https://willmadestudios.com",
     description: "Your Will, Made.",
     author: "SwankSkywalker",
     links: {
