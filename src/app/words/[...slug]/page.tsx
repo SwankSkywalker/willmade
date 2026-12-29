@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { posts } from "#site/content";
 import { MDXContent } from "@/components/mdx-components";
 import Link from "next/link";
@@ -17,7 +18,15 @@ export function generateStaticParams(): PostParams[] {
   return posts.map((post) => ({ slug: post.slugAsParams.split("/") }));
 }
 
-
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<PostParams>;
+}): Promise<Metadata> {
+  const post = getPostFromParams(await params);
+  if (!post || !post.published) return {};
+  return { title: post.title, description: post.description };
+}
 
 export default async function PostPage({
   params,
@@ -52,10 +61,11 @@ export default async function PostPage({
       <hr className="my-4" />
       <MDXContent code={post.body} />
       <Link
-        href="./"
+        href="/words"
         className={cn(buttonVariants({ variant: "link" }), "py-0")}
       >
         ← Go Back
+        <span aria-hidden="true">←&nbsp;</span>Back to Words
       </Link>
     </article>
   );
