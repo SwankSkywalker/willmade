@@ -10,12 +10,12 @@ export default function Home() {
       {/* Main container for rest of page */}
       <div className="container max-w-4xl py-6 lg:py-10">
         <div className="grid h-svh">
-          <p className="p-1 mx-auto place-content-center text-6xl">
-            <b><em>Salut!</em></b>< br/>
-          </p>
-          <p className="p-4 mx-auto content-center h-0">
-            Welcome to my little corner of the internet< br/>
-            A smorgasbord of creativity, curiosity, and chaos.< br/>
+          <h1 className="mx-auto place-content-center p-1 text-6xl font-bold italic">
+            Salut!
+          </h1>
+          <p className="mx-auto h-0 content-center p-4">
+            Welcome to my little corner of the internet
+            < br/>A smorgasbord of creativity, curiosity, and chaos.
           </p>
         </div>
       </div>

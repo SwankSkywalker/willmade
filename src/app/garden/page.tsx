@@ -5,7 +5,7 @@ import { MDXContent } from "@/components/mdx-components";
 import { formatDate} from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Garden | Willmade",
+  title: "Garden",
   description: "Doorways to a room you didn't know existed.",
 };
 
