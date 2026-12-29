@@ -24,12 +24,13 @@ export function PostItem({slug, title, description, date}: PostItemProps) {
                 <dl>
                     <dt className="sr-only">Published On</dt>
                     <dd className="text-sm sm:text-base font-medium flex items-center gap-1">
-                        <Calendar className="h-4 w-4" />
+                        <Calendar className="h-4 w-4" aria-hidden="true" />
                         <time dateTime={date}>{formatDate(date)}</time>
                     </dd>
                 </dl>
                 <Link href={slug} className={cn(buttonVariants({variant: "link"}), "py-0")}>
-                    Read More →
+                    Read More<span className="sr-only">: {title}</span>
+                    <span aria-hidden="true">&nbsp;→</span>
                 </Link>
             </div>
         </article>
