@@ -7,6 +7,6 @@ export const metadata: Metadata = {
   description: "Current soundtracks of my life + my show :)",
 };
 
-export default funciton RadioLayout({ children }: { children: ReactNode }) {
+export default function RadioLayout({ children }: { children: ReactNode }) {
   return children;
 }
