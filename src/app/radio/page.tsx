@@ -260,7 +260,7 @@ export default function RadioPage() {
                     <ul className="space-y-3">
                         {recent.map((track, index) => (
                             <li key={`${track.listenedAt ?? "now"}-${index}`}>
-                                <Card className="hover:bg-accent transition-colors">
+                                <Card>
                                     <CardContent className="flex items-center gap-4 p-3">
                                         <AlbumArt track={track} size={48} />
                                         <div className="flex-1 min-w-0">
