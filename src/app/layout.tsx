@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
+import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ThemeProvider } from "@/components/theme-provider";
 import { ThemeScript } from "@/components/theme-script";
@@ -12,8 +14,10 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Willmade",
-  description: "Your Will, Made.",
+  metadataBase: new URL(siteConfig.url),
+  // Each page sets its own title; this adds the site name after it.
+  title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
+  description: siteConfig.description,
   // Tells the browser both themes are supported, so native UI and the
   // pre-hydration paint pick the right one.
   other: { "color-scheme": "light dark" },
@@ -52,6 +56,7 @@ export default function RootLayout({
             <main id="content" className="flex-1">
               {children}
             </main>
+            <SiteFooter />
           </div>
         </ThemeProvider>
       </body>
