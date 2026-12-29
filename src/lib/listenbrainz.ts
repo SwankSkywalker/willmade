@@ -142,11 +142,17 @@ export async function getNowPlaying(): Promise<NowPlaying> {
 
   //Something is playing: show it, with whatever history we have.
   if (playingNow) {
-      return {
-       status: "ok",
-       isPlaying: true,
-       current: playingNow,
-       recent: history?.slice(0, RECENT_COUNT) ?? [],
+    // The current track can already be logged as a listen: don't show it twice.
+    const latest = history?.[0];
+    const repeated =
+      latest?.track === playingNow.track && latest?.artist === playingNow.artist;
+    const past = repeated ? history?.slice(1) : history;
+
+    return {
+      status: "ok",
+      isPlaying: true,
+      current: playingNow,
+      recent: history?.slice(0, RECENT_COUNT) ?? [],
     };
   }
 
