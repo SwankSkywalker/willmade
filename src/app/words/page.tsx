@@ -1,6 +1,12 @@
 import { posts } from "#site/content";
 import { PostItem } from "@/components/post-item";
 import { sortPosts } from "@/lib/utils";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Words",
+  description: "brain repo.",
+};
 
 export default async function WordsPage() {
   const displayPosts = sortPosts(posts.filter((post) => post.published));
@@ -15,7 +21,7 @@ export default async function WordsPage() {
             Words
           </h1>
           <p className="text-xl text-muted-foreground font-bold">
-            A repository of thoughts.
+            repository of thoughts...noodle? || !noodle?
           </p>
         </div>
       </div>
@@ -37,7 +43,7 @@ export default async function WordsPage() {
           })}
         </ul>
       ) : (
-        <p>Nothing to see here yet</p>
+        <p>Nothing to see here yet :p</p>
       )}
     </div>
   );

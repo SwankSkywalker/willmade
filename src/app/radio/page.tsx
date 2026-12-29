@@ -160,11 +160,11 @@ export default function RadioPage() {
 
     fetchNowPlaying();
     const interval = setInterval(fetchNowPlaying, POLL_MS);
-    document.addEventListener("visibiltychange", fetchNowPlaying);
+    document.addEventListener("visibilitychange", fetchNowPlaying);
     return () => {
         cancelled = true;
         clearInterval(interval);
-        document.removeEventListener("visibiltychange", fetchNowPlaying);
+        document.removeEventListener("visibilitychange", fetchNowPlaying);
     };
   }, []);
 
